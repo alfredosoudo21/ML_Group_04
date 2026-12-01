@@ -35,7 +35,7 @@ scripts/                     # Rebuild PDF, verify deliverables and create the Z
 Homework_Group04.pdf          # Two-page intermediate report
 Homework_Group04.zip          # Verified course submission package
 outputs/notebook03/           # Generated metrics, feature lists and submission CSV
-outputs/notebook04/           # Four random forest submission CSVs
+outputs/notebook04/           # Six scored submission CSVs
 ```
 
 `data/` contains the original CSV files from the supplied project archive. Do not overwrite these files. Any derived datasets, charts or submissions should go in a local `outputs/` folder, which is intentionally ignored by Git.
@@ -64,7 +64,9 @@ Run each notebook from top to bottom, starting in the repository root or the `no
 
 Notebook 04 compares eight classifiers on three expanding temporal windows. It tests purchase rhythm, four further relationships and groups of original inputs. Section IV compares the selected forest with simple frequency rules. It also selects thresholds and training lengths on earlier purchases and checks them with three later refits. Lowering the threshold for purchases with one to five prior-year purchases raised later mean F1 from 0.7623 to 0.7651 across four seeds, but scored slightly lower on the earlier periods and with submission seed 42. The four-year training window lost in all three later periods. The original forest remains selected.
 
-Section V reproduces four public Kaggle submissions. The client forest scored 0.80798, adding purchase rhythm scored 0.80299, the transaction-only rhythm forest with different settings scored 0.79487 and removing the five count inputs from the client forest scored 0.80000.
+Section V reproduces six public Kaggle submissions. The client forest scored 0.80798, adding purchase rhythm scored 0.80299, the transaction-only rhythm forest with different settings scored 0.79487 and removing the five count inputs from the client forest scored 0.80000. Adding postal area to the client forest scored 0.79800 (submission `59220683`). The equal-weight vote of random forest, logistic regression and KNN scored 0.78328 (submission `59221104`). The Version09 upload (submission `58829860`) reproduced the original client forest predictions and its best public F1 of 0.80798.
+
+Section 4.5.3 tests 11 equal-weight combinations of four classifiers used in the course practicals: random forest, logistic regression, K-nearest neighbours and histogram gradient boosting. The first three windows select the combination and the three recent windows evaluate it on the original 38 inputs. Section 4.6.3 tests municipality and postal area individually. Section V exports the 39-input postal-area submission to `outputs/notebook04/submission_rf_clients_postal_area_leaf5_t045.csv`.
 
 The original CSVs are never overwritten. The shared rules reconstruct invalid or missing historical means from total/count when count is positive; invalidate impossible maxima and recover the exact one/two-purchase cases; and reconstruct annual spend only through exact equal-count identities. Unrecoverable invalid values remain missing for training-fold imputation. Structural missing means for customers without purchase history remain undefined. Counts, totals, minima, spread and shorter-window spend are trusted after the cross-column checks in Notebook 01.
 

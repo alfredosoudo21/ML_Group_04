@@ -21,9 +21,9 @@ def transaction_columns(frame):
     return frame.columns.drop(['ID', 'customer_id', 'purchase_date', TARGET, 'random_noise']).tolist()
 
 
-def add_client_features(transactions, clients):
+def add_client_features(transactions, clients, *, extra_features=()):
     assert transactions['customer_id'].isin(clients['customer_id']).all()
-    joined = transactions.merge(clients[['customer_id'] + CLIENT_FEATURES], on='customer_id',
+    joined = transactions.merge(clients[['customer_id', *CLIENT_FEATURES, *extra_features]], on='customer_id',
                                 how='left', validate='many_to_one', sort=False)
     joined.index = transactions.index
     assert joined['ID'].equals(transactions['ID'])
@@ -46,8 +46,19 @@ def client_forest():
                                   random_state=42)
 
 
-def export_forest(forest, train, test, columns, threshold, sample, path):
-    model = make_pipeline(make_preparation(), clone(forest))
+def make_geography_preparation(base_columns, geographic_column):
+    rare_categories = make_pipeline(
+        SimpleImputer(strategy='constant', fill_value='Missing'),
+        OneHotEncoder(min_frequency=10, handle_unknown='infrequent_if_exist', sparse_output=False),
+    )
+    return ColumnTransformer([
+        ('original', make_preparation(), base_columns),
+        ('geography', rare_categories, [geographic_column]),
+    ])
+
+
+def export_forest(forest, train, test, columns, threshold, sample, path, *, preparation=None):
+    model = make_pipeline(make_preparation() if preparation is None else preparation, clone(forest))
     model.fit(train[columns], train[TARGET])
     probability = model.predict_proba(test[columns])[:, 1]
     assert pd.Series(probability).between(0, 1).all()
