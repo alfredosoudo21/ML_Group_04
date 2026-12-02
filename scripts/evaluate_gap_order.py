@@ -53,7 +53,7 @@ def temporal_windows(date):
             yield training, validation
 
 
-def paired_bootstrap(predictions, reference):
+def paired_bootstrap(predictions, reference, candidate='calendar_order'):
     """Resample whole customers jointly for every period, seed and model."""
     customers = pd.Index(sorted(predictions['customer_id'].unique()))
     rng = np.random.default_rng(0)
@@ -62,7 +62,7 @@ def paired_bootstrap(predictions, reference):
     for _, rows in predictions.groupby(['period', 'seed']):
         index = customers.get_indexer(rows['customer_id'])
         scores = []
-        for model in [reference, 'calendar_order']:
+        for model in [reference, candidate]:
             true_positives = np.bincount(index, weights=rows[model] & rows[TARGET], minlength=len(customers))
             denominator = np.bincount(index, weights=rows[model].astype(int) + rows[TARGET], minlength=len(customers))
             scores.append(2 * (weights @ true_positives) / (weights @ denominator))
