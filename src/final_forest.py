@@ -1,4 +1,8 @@
-"""Refit the selected customer forest and generate its Kaggle CSV."""
+"""Refit the selected forest and generate its Kaggle CSV.
+
+The selected model is the client forest plus the purchase month, the weekday and the number of days until
+the next peak month (500 trees, threshold 0.43). The earlier 100-tree client forest is kept as the reference model.
+"""
 from hashlib import sha256
 from pathlib import Path
 
@@ -14,7 +18,10 @@ from .history_cleaning import recover_time_intervals, repair_history
 
 TARGET = 'repeat_purchase_90d'
 CLIENT_FEATURES = ['country_or_region', 'commercial_region', 'island', 'customer_since_year']
-SELECTED_FILE = 'submission_rf_clients_leaf5_t045.csv'
+CALENDAR_FEATURES = ['purchase_month', 'purchase_weekday', 'days_to_peak']
+REFERENCE_FILE = 'submission_rf_clients_leaf5_t045.csv'
+SELECTED_FILE = 'submission_rf_clients_calendar_peak_500_t043.csv'
+SELECTED_THRESHOLD = 0.43  # chosen on the three early validation windows
 
 
 def transaction_columns(frame):
@@ -31,6 +38,37 @@ def add_client_features(transactions, clients, *, extra_features=()):
     return joined
 
 
+def peak_months(purchase_dates, count=3):
+    """Months with the most purchases. Uses purchase volume only, never the target."""
+    return sorted(pd.to_datetime(purchase_dates).dt.month.value_counts().nlargest(count).index.tolist())
+
+
+def days_to_next_peak(purchase_dates, peaks):
+    """Days from each purchase to the first day of the next peak month after the purchase month."""
+    values = []
+    for day in pd.to_datetime(purchase_dates):
+        for step in range(1, 13):
+            month = (day.month - 1 + step) % 12 + 1
+            year = day.year + (day.month - 1 + step) // 12
+            if month in peaks:
+                values.append((pd.Timestamp(year, month, 1) - day).days)
+                break
+    return values
+
+
+def add_calendar_features(frame, peaks):
+    """Purchase month and weekday as categories, and the days until the next peak month.
+
+    The calendar of the coming 90 days is known when the purchase happens, so no future purchases are used.
+    """
+    date = pd.to_datetime(frame['purchase_date'])
+    added = frame.copy()
+    added['purchase_month'] = date.dt.month.astype(str)
+    added['purchase_weekday'] = date.dt.dayofweek.astype(str)
+    added['days_to_peak'] = days_to_next_peak(date, peaks)
+    return added
+
+
 def make_preparation():
     numbers = make_pipeline(SimpleImputer(strategy='median', add_indicator=True), StandardScaler())
     categories = make_pipeline(SimpleImputer(strategy='constant', fill_value='Missing'),
@@ -42,8 +80,14 @@ def make_preparation():
 
 
 def client_forest():
+    """Reference forest: 100 trees, the first submitted configuration."""
     return RandomForestClassifier(n_estimators=100, min_samples_leaf=5, max_features='sqrt',
                                   random_state=42)
+
+
+def final_forest():
+    """Selected forest: the reference settings with 500 trees."""
+    return clone(client_forest()).set_params(n_estimators=500)
 
 
 def make_geography_preparation(base_columns, geographic_column):
@@ -73,7 +117,8 @@ def export_forest(forest, train, test, columns, threshold, sample, path, *, prep
     return submission
 
 
-def write_selected_submission(data_dir, output_dir):
+def _official_rows(data_dir):
+    """Read the official files and return cleaned labelled rows, cleaned test rows, base columns and sample."""
     train = pd.read_csv(data_dir / 'train.csv')
     test = pd.read_csv(data_dir / 'test.csv')
     clients = pd.read_csv(data_dir / 'clientes.csv')
@@ -91,8 +136,22 @@ def write_selected_submission(data_dir, output_dir):
         cleaned[intervals.columns] = intervals
         return add_client_features(cleaned, clients)
 
-    return export_forest(client_forest(), prepare_rows(train.loc[dates.notna()]), prepare_rows(test),
-                         columns + CLIENT_FEATURES, 0.45, sample, output_dir / SELECTED_FILE)
+    return prepare_rows(train.loc[dates.notna()]), prepare_rows(test), columns + CLIENT_FEATURES, sample
+
+
+def write_reference_submission(data_dir, output_dir):
+    """The 100-tree client forest submitted first (public F1 0.80798)."""
+    train_rows, test_rows, columns, sample = _official_rows(data_dir)
+    return export_forest(client_forest(), train_rows, test_rows, columns, 0.45, sample, output_dir / REFERENCE_FILE)
+
+
+def write_selected_submission(data_dir, output_dir):
+    """The selected forest with the calendar inputs and threshold 0.43 (public F1 0.81067)."""
+    train_rows, test_rows, columns, sample = _official_rows(data_dir)
+    peaks = peak_months(train_rows['purchase_date'])
+    return export_forest(final_forest(), add_calendar_features(train_rows, peaks),
+                         add_calendar_features(test_rows, peaks), columns + CALENDAR_FEATURES, SELECTED_THRESHOLD, sample,
+                         output_dir / SELECTED_FILE)
 
 
 if __name__ == '__main__':

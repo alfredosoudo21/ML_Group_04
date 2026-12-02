@@ -6,14 +6,18 @@ Course group project for predicting whether a customer makes another purchase wi
 
 Start with [Notebook 01](notebooks/01_data_exploration.ipynb) for the abstract, the business question and the reading order. Section II continues in [Notebook 02](notebooks/02_client_data_integration.ipynb). Section III starts with the logistic baseline in [Notebook 03](notebooks/03_temporal_baseline_experiments.ipynb). [Notebook 04](notebooks/04_model_comparison.ipynb) completes model assessment and feature selection, compares errors by purchase frequency in Section IV and generates the selected CSV in Section V. The group will supply its contribution breakdown before hand-in.
 
-The selected submission uses the random forest with four client attributes, 100 trees, a minimum of five purchases per leaf and threshold 0.45. Its public F1 was **0.80798**. From the repository root, create a fresh environment with Python **3.14.6**, the version used to generate the submitted file. With that environment active, run:
+The selected submission is the random forest with four client attributes plus the purchase month, the weekday and the number of days until the next peak month (March, July or November, the three busiest months by purchase volume). It uses 500 trees, a minimum of five purchases per leaf, square-root feature sampling, seed 42 and threshold 0.43, chosen on the development windows. It was the only change that met the promotion rule fixed before testing (Notebook 04, Section 4.6.5) and scored **0.81067** public F1 (submission `59252452`). The first forest, without the calendar inputs, scored 0.80798 and remains the reference model.
+
+From the repository root, create a fresh environment with Python **3.14.6**, the version used to generate the submitted file. With that environment active, run:
 
 ```sh
 python -m pip install -r requirements-final.txt
 python -m src.final_forest
 ```
 
-The command reads the four official files, refits the model and writes `outputs/notebook04/submission_rf_clients_leaf5_t045.csv`. The submitted version contains 986 predictions in sample order, 726 of them positive. Its SHA-256 is `419f972f04b97a4d135cf6fd179a4a0ada29b8a984c2cf9410442a61486eae93`. To reproduce the analysis as well, start `python -m jupyter lab` in the same environment and run the notebooks in order.
+The command reads the four official files, refits the model and writes `outputs/notebook04/submission_rf_clients_calendar_peak_500_t043.csv`. The submitted version contains 986 predictions in sample order, 763 of them positive. Its SHA-256 is `9fcbbf6d826ce855646c1deb060a0c424580b9b05dd81ea0f73053d5fb3377a6`. To reproduce the analysis as well, start `python -m jupyter lab` in the same environment and run the notebooks in order.
+
+To build the final delivery after running the four notebooks from top to bottom, run `python scripts/package_project.py`. It checks that every notebook was executed in order without errors and that the selected CSV matches submission `59252452`. It then writes `Project_Group04.zip` with the four notebooks, `src/`, the experiment scripts, the official data, `requirements-final.txt`, this README and the selected CSV. The Portuguese translation of Notebook 01 in `study/` is for the group and is not part of the delivery.
 
 ## Repository layout
 
@@ -27,15 +31,17 @@ notebooks/
   01_data_exploration.ipynb   # Transaction EDA and cleaning decisions
   02_client_data_integration.ipynb # Client EDA, feature decisions and safe joins
   03_temporal_baseline_experiments.ipynb # Temporal evaluation, L1 selection and predictions
-  04_model_comparison.ipynb   # Final project model comparisons and random forest submissions
+  04_model_comparison.ipynb   # Model comparisons, error analysis and the final submission
+study/01_data_exploration_pt.ipynb # Portuguese translation of Notebook 01 for the group (not delivered)
 src/history_cleaning.py      # Shared, deterministic same-row audit and corrections
-src/final_forest.py           # Train the selected forest and write its submission
+src/final_forest.py           # Calendar inputs, reference and selected forests, and their submissions
 requirements-final.txt       # Versions used for the final notebooks and prediction command
-scripts/                     # Rebuild PDF, verify deliverables and create the ZIP
+scripts/                     # Experiments called by Notebook 04, delivery packaging and homework tools
 Homework_Group04.pdf          # Two-page intermediate report
-Homework_Group04.zip          # Verified course submission package
+Homework_Group04.zip          # Verified intermediate submission package
+Project_Group04.zip           # Final delivery package, built by scripts/package_project.py
 outputs/notebook03/           # Generated metrics, feature lists and submission CSV
-outputs/notebook04/           # Six scored submission CSVs
+outputs/notebook04/           # Scored submission CSVs, including the selected one
 ```
 
 `data/` contains the original CSV files from the supplied project archive. Do not overwrite these files. Any derived datasets, charts or submissions should go in a local `outputs/` folder, which is intentionally ignored by Git.
@@ -62,9 +68,9 @@ python -m jupyter lab
 
 Run each notebook from top to bottom, starting in the repository root or the `notebooks` directory. Keep `src/` beside `data/` and `notebooks/` so Notebooks 01, 03 and 04 can import the shared cleaning rules.
 
-Notebook 04 compares eight classifiers on three expanding temporal windows. It tests purchase rhythm, four further relationships and groups of original inputs. Section IV compares the selected forest with simple frequency rules. It also selects thresholds and training lengths on earlier purchases and checks them with three later refits. Lowering the threshold for purchases with one to five prior-year purchases raised later mean F1 from 0.7623 to 0.7651 across four seeds, but scored slightly lower on the earlier periods and with submission seed 42. The four-year training window lost in all three later periods. The original forest remains selected.
+Notebook 04 compares eight classifiers on three expanding temporal windows and then an RBF support vector machine. It tests purchase rhythm, four further relationships, groups of original inputs, client geography and recursive feature elimination. Section 4.6.5 adds the purchase month, the weekday and the days until the next peak month. Together they raised mean F1 over the 500-tree reference by 0.0080 across the six windows and four seeds, with a gain in every window. This forest is selected, with a threshold of 0.43 chosen on the development windows. Section IV compares the forest with simple frequency rules. It also selects thresholds and training lengths on earlier purchases and checks them with three later refits; neither change met the promotion rule.
 
-Section V reproduces six public Kaggle submissions. The client forest scored 0.80798, adding purchase rhythm scored 0.80299, the transaction-only rhythm forest with different settings scored 0.79487 and removing the five count inputs from the client forest scored 0.80000. Adding postal area to the client forest scored 0.79800 (submission `59220683`). The equal-weight vote of random forest, logistic regression and KNN scored 0.78328 (submission `59221104`). The Version09 upload (submission `58829860`) reproduced the original client forest predictions and its best public F1 of 0.80798.
+Section V reproduces the reference client forest (0.80798) and the alternatives sent to Kaggle: purchase rhythm (0.80299), the transaction-only rhythm forest with different settings (0.79487), the client forest without the five count inputs (0.80000), postal area (0.79800, submission `59220683`) and the equal-weight vote of random forest, logistic regression and KNN (0.78328, submission `59221104`). Section 4.8 writes the selected forest with calendar inputs and threshold 0.43 (submission `59252452`, 0.81067) and lists the public scores of all scored submissions. `scripts/peak_forest.py`, `scripts/logistic_max.py` and `scripts/blend_forest_logistic.py` rebuild the other calendar, logistic and vote files. The Version09 upload (submission `58829860`) reproduced the reference predictions and its public F1 of 0.80798.
 
 Section 4.5.3 tests 11 equal-weight combinations of four classifiers used in the course practicals: random forest, logistic regression, K-nearest neighbours and histogram gradient boosting. The first three windows select the combination and the three recent windows evaluate it on the original 38 inputs. Section 4.6.3 tests municipality and postal area individually. Section V exports the 39-input postal-area submission to `outputs/notebook04/submission_rf_clients_postal_area_leaf5_t045.csv`.
 
