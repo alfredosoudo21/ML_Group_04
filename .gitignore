@@ -16,3 +16,6 @@ venv/
 outputs/
 figures/
 *.log
+
+# Delivery packages are rebuilt locally by the scripts and never stored in Git
+*.zip
