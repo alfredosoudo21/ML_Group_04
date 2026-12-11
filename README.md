@@ -8,6 +8,20 @@ Start with [Notebook 01](notebooks/01_data_exploration.ipynb) for the abstract, 
 
 The selected submission is the random forest with four client attributes plus the purchase month, the weekday and the number of days until the next peak month (March, July or November, the three busiest months by purchase volume). It uses 500 trees, a minimum of five purchases per leaf, square-root feature sampling and seed 42. The three development windows selected the 0.43 threshold. Two variants met the rule in Section 4.6.5. Days until the next peak alone gained 0.00529 mean F1 over the six windows. The full calendar gained 0.00799 and scored **0.81067** public F1 (submission `59252452`). The original forest scored 0.80798. At 0.45 the calendar forest scored 0.80693 on the public subset. Lowering its cutoff to 0.43 produced the higher public score. Across four seeds at 0.43, its public F1 ranged from 0.79805 to 0.81067. The fixed-threshold temporal comparison supports the choice of calendar features.
 
+Roman numerals (Sections I to V) follow the outline of the project brief. Numbered sections start with the notebook number, so Section 4.6 is in Notebook 04.
+
+### What Notebook 04 contains
+
+Section 4.4 gives the initial benchmark of eight models on three expanding windows. Sections 4.5.1–4.5.3 cover the RBF support vector machine, native histogram boosting and 11 equal-weight votes of random forest, logistic regression, K-nearest neighbours and histogram gradient boosting. Section 4.5.3 also reports a pair of models split by purchase frequency, which scored 0.75824 in the recent periods against 0.76228 for the single reference forest (`scripts/evaluate_specialists.py`). Section 4.5.4 compares bagging, stacking, AdaBoost and linear discriminant analysis on all six windows after the final model had been selected. Their configurations use the reference forest’s 0.45 cutoff.
+
+Section 4.6 opens with a table of every feature-selection method and its outcome, then tests purchase rhythm, four further relationships, groups of original inputs, client geography and recursive feature elimination. Section 4.6.5 adds the purchase month, the weekday and the days until the next peak month. Together they raised mean F1 over the 500-tree reference by 0.0080 across the six windows and four seeds, with a gain in every window. This forest is selected, with a threshold of 0.43 chosen on the development windows. Section 4.6.6 tests thresholds and training lengths on the original forest; neither change met the promotion rule.
+
+Section IV (4.7 to 4.10) compares the selected forest with a three-purchase rule on 1,942 later purchases, using a single fit before the 90-day gap. The rule scored 0.7545, the original forest 0.7587 and the selected forest 0.7699. The section also examines purchase timing and how the composition of the test set affects a historical F1 estimate.
+
+Section V (4.11 and 4.12) regenerates the reference submission and the selected CSV, then checks the test IDs and final file hash. Its public-score table records the historical alternatives. Run `python -m scripts.export_past_submissions` to reproduce the five older rhythm, count, postal-area and voting CSVs. The other calendar, logistic and blended submissions can be rebuilt with `scripts/peak_forest.py`, `scripts/logistic_max.py` and `scripts/blend_forest_logistic.py`.
+
+### Reproduce the selected submission
+
 From the repository root, create a fresh environment with Python **3.14.6**, the version used to generate the submitted file. With that environment active, run:
 
 ```sh
@@ -45,7 +59,7 @@ outputs/notebook04/           # Scored submission CSVs, including the selected o
 
 `data/` contains the original CSV files from the supplied project archive. Do not overwrite these files. Any derived datasets, charts or submissions should go in a local `outputs/` folder, which is intentionally ignored by Git.
 
-## Intermediate homework setup
+## Intermediate homework (October 2026)
 
 Use Python 3.11 or later. NumPy 2.3.1 or later is required to include the fix for false floating-point warnings with Accelerate on newer Apple Silicon Macs.
 
@@ -66,14 +80,6 @@ python -m jupyter lab
 ```
 
 Run each notebook from top to bottom, starting in the repository root or the `notebooks` directory. Keep `src/` beside `data/` and `notebooks/` so Notebooks 01, 03 and 04 can import the shared cleaning rules.
-
-Section 4.4 of Notebook 04 gives the initial benchmark of eight models on three expanding windows. Sections 4.5.1–4.5.3 cover the RBF support vector machine, native histogram boosting and voting. Section 4.5.4 compares bagging, stacking, AdaBoost and linear discriminant analysis on all six windows after the final model had been selected. Their configurations use the reference forest’s 0.45 cutoff.
-
-Section 4.6 tests purchase rhythm, four further relationships, groups of original inputs, client geography and recursive feature elimination. Section 4.6.5 adds the purchase month, the weekday and the days until the next peak month. Together they raised mean F1 over the 500-tree reference by 0.0080 across the six windows and four seeds, with a gain in every window. This forest is selected, with a threshold of 0.43 chosen on the development windows. Section IV compares the selected forest with a three-purchase rule on 1,942 later purchases, using a single fit before the 90-day gap. The rule scored 0.7545, the original forest 0.7587 and the selected forest 0.7699. The section also examines purchase timing and how the composition of the test set affects a historical F1 estimate. Section 4.6.6 tests thresholds and training lengths on the original forest; neither change met the promotion rule.
-
-Section V regenerates the reference submission and the selected CSV, then checks the test IDs and final file hash. Its public-score table records the historical alternatives. Run `python -m scripts.export_past_submissions` to reproduce the five older rhythm, count, postal-area and voting CSVs. The other calendar, logistic and blended submissions can be rebuilt with `scripts/peak_forest.py`, `scripts/logistic_max.py` and `scripts/blend_forest_logistic.py`.
-
-Section 4.5.3 compares 11 equal-weight combinations of random forest, logistic regression, K-nearest neighbours and histogram gradient boosting. It also reports an experiment that assigned a different model to purchases with at most two prior-year purchases. The two local specialists scored 0.75824 in the recent periods, compared with 0.76228 for the single reference forest (`scripts/evaluate_specialists.py`).
 
 The original CSVs are never overwritten. The shared rules reconstruct invalid or missing historical means from total/count when count is positive; invalidate impossible maxima and recover the exact one/two-purchase cases; and reconstruct annual spend only through exact equal-count identities. Unrecoverable invalid values remain missing for training-fold imputation. Structural missing means for customers without purchase history remain undefined. Counts, totals, minima, spread and shorter-window spend are trusted after the cross-column checks in Notebook 01.
 
