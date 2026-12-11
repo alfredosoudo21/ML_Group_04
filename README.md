@@ -12,13 +12,13 @@ Roman numerals (Sections I to V) follow the outline of the project brief. Number
 
 ### What Notebook 04 contains
 
-Section 4.4 gives the initial benchmark of eight models on three expanding windows. Sections 4.5.1–4.5.3 cover the RBF support vector machine, native histogram boosting and 11 equal-weight votes of random forest, logistic regression, K-nearest neighbours and histogram gradient boosting. Section 4.5.3 also reports a pair of models split by purchase frequency, which scored 0.75824 in the recent periods against 0.76228 for the single reference forest (`scripts/evaluate_specialists.py`). Section 4.5.4 compares bagging, stacking, AdaBoost and linear discriminant analysis on all six windows after the final model had been selected. Their configurations use the reference forest’s 0.45 cutoff.
+Section 4.4 gives the starting benchmark of eight models on three expanding development windows. Section 4.5 tunes all eight with `GridSearchCV`, using those windows as predefined time-ordered folds, and checks the chosen settings on the three later windows. No tuned model beat the reference forest there, and the forest's best grid setting lost to the reference over four seeds. Sections 4.5.1–4.5.4 cover the RBF support vector machine, native histogram boosting, equal-weight votes of the forest and three tuned models, and bagging, time-ordered stacking, AdaBoost and linear discriminant analysis. The best vote, tuned logistic regression with histogram boosting, met the promotion rule against the reference forest but not against the calendar forest (end of Section 4.6.5). The grid search and Section 4.5.4 were run after the calendar forest had been selected.
 
 Section 4.6 opens with a table of every feature-selection method and its outcome, then tests purchase rhythm, four further relationships, groups of original inputs, client geography and recursive feature elimination. Section 4.6.5 adds the purchase month, the weekday and the days until the next peak month. Together they raised mean F1 over the 500-tree reference by 0.0080 across the six windows and four seeds, with a gain in every window. This forest is selected, with a threshold of 0.43 chosen on the development windows. Section 4.6.6 tests thresholds and training lengths on the original forest; neither change met the promotion rule.
 
 Section IV (4.7 to 4.10) compares the selected forest with a three-purchase rule on 1,942 later purchases, using a single fit before the 90-day gap. The rule scored 0.7545, the original forest 0.7587 and the selected forest 0.7699. The section also examines purchase timing and how the composition of the test set affects a historical F1 estimate.
 
-Section V (4.11 and 4.12) regenerates the reference submission and the selected CSV, then checks the test IDs and final file hash. Its public-score table records the historical alternatives. Run `python -m scripts.export_past_submissions` to reproduce the five older rhythm, count, postal-area and voting CSVs. The other calendar, logistic and blended submissions can be rebuilt with `scripts/peak_forest.py`, `scripts/logistic_max.py` and `scripts/blend_forest_logistic.py`.
+Section V (4.11 and 4.12) prepares the test file, refits the reference and selected forests inside the notebook and checks that the selected CSV is byte-identical to submission `59252452`. Its public-score table records the historical alternatives. Run `python -m scripts.export_past_submissions` to reproduce the five older rhythm, count, postal-area and voting CSVs. The other calendar, logistic and blended submissions can be rebuilt with `scripts/calendar_forest.py`, `scripts/peak_forest.py`, `scripts/logistic_max.py` and `scripts/blend_forest_logistic.py`.
 
 ### Reproduce the selected submission
 
@@ -29,9 +29,9 @@ python -m pip install -r requirements-final.txt
 python -m src.final_forest
 ```
 
-The command reads the four official files, refits the model and writes `outputs/notebook04/submission_rf_clients_calendar_peak_500_t043.csv`. The submitted version contains 986 predictions in sample order, 763 of them positive. Its SHA-256 is `9fcbbf6d826ce855646c1deb060a0c424580b9b05dd81ea0f73053d5fb3377a6`. To reproduce the analysis as well, start `python -m jupyter lab` in the same environment and run the notebooks in order. The four notebooks took about 9 minutes 31 seconds in our verification run with Python 3.14.6. Notebook 04 accounted for about 9 minutes 3 seconds. Runtime depends on the machine.
+The command reads the four official files, refits the model and writes `outputs/notebook04/submission_rf_clients_calendar_peak_500_t043.csv`. The submitted version contains 986 predictions in sample order, 763 of them positive. Its SHA-256 is `9fcbbf6d826ce855646c1deb060a0c424580b9b05dd81ea0f73053d5fb3377a6`. To reproduce the analysis as well, start `python -m jupyter lab` in the same environment and run the notebooks in order. The four notebooks took about 7 minutes 9 seconds in our verification run with Python 3.14.6 on a 10-core machine. Notebook 04 accounted for about 6 minutes 58 seconds; its grid searches use every available core, so runtime depends on the machine.
 
-To build the final delivery after running the four notebooks from top to bottom, run `python scripts/package_project.py`. It checks that every notebook was executed in order without errors and that the selected CSV matches submission `59252452`. It then writes `Project_Group04.zip` with the four notebooks, `src/`, the experiment scripts, the official data, `requirements-final.txt`, this README and the selected CSV. The Portuguese translations of Notebooks 01 and 02 in `study/` are for the group and are not part of the delivery.
+To build the final delivery after running the four notebooks from top to bottom, run `python scripts/package_project.py`. It checks that every notebook was executed in order without errors and that the selected CSV matches submission `59252452`. It then writes `Project_Group04.zip` with the four notebooks, `src/`, the scripts that rebuild older submissions, the official data, `requirements-final.txt`, this README and the selected CSV. The Portuguese translations of Notebooks 01 and 02 in `study/` are for the group and are not part of the delivery.
 
 ## Repository layout
 
@@ -47,10 +47,10 @@ notebooks/
   03_temporal_baseline_experiments.ipynb # Temporal evaluation, L1 selection and predictions
   04_model_comparison.ipynb   # Model comparisons, error analysis and the final submission
 study/                        # Portuguese translations of Notebooks 01 and 02 for the group (not delivered)
-src/history_cleaning.py      # Shared, deterministic same-row audit and corrections
-src/final_forest.py           # Calendar inputs, reference and selected forests, and their submissions
+src/history_cleaning.py      # Same-row audit and corrections, written by Notebook 01 (Section 1.11)
+src/final_forest.py           # Command-line version of the deployment in Notebook 04 (Section 4.12)
 requirements-final.txt       # Versions used for the final notebooks and prediction command
-scripts/                     # Experiments called by Notebook 04, delivery packaging and homework tools
+scripts/                     # Rebuilding older Kaggle files, delivery packaging and homework tools
 Homework_Group04.pdf          # Two-page intermediate report
 Project_Group04.zip           # Final delivery package, built locally by scripts/package_project.py (not in Git)
 outputs/notebook03/           # Generated metrics, feature lists and submission CSV

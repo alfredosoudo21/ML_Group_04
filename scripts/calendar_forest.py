@@ -1,7 +1,7 @@
-"""Write the calendar forest submission from the repository root with python -m scripts.calendar_forest.
+"""Write submission 58829753 (Notebook 04, Section 4.11) from the repository root with python -m scripts.calendar_forest.
 
-Same cleaning, client attributes, forest settings and threshold as src/final_forest.py, plus the purchase
-month and weekday as categories and 500 trees. The selected 0.80798 file is left untouched.
+Reference client forest with the purchase month and weekday as categories, 500 trees and threshold 0.45.
+The selected submission file is left untouched.
 """
 from hashlib import sha256
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Reproduce the five historical CSVs summarised in Notebook 04, Section 4.7."""
+"""Reproduce the five historical CSVs listed in Notebook 04, Section 4.11."""
 from pathlib import Path
 
 import pandas as pd
@@ -6,10 +6,12 @@ from sklearn.ensemble import VotingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
 
-from scripts.evaluate_preparation import COUNT_FEATURES
 from src.final_forest import (
     CLIENT_FEATURES, _official_rows, client_forest, export_forest, make_geography_preparation,
 )
+
+
+COUNT_FEATURES = ['prior_purchase_count'] + [f'purchase_count_{days}d' for days in (30, 90, 180, 365)]
 
 
 def purchase_rhythm(frame):
