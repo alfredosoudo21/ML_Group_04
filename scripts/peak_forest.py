@@ -1,6 +1,6 @@
 """Write the two calendar comparison files sent to Kaggle (500 trees, seed 42, threshold 0.45).
 
-Notebook 04, Section 4.6.5 compares these inputs on the temporal windows. From the repository root,
+Notebook 04, Section 4.6.4 compares these inputs on the temporal windows. From the repository root,
 python -m scripts.peak_forest rewrites:
   submission_rf_clients_calendar_peak_500_t045.csv  (client forest + month + weekday + days_to_peak)
   submission_rf_clients_peak_500_t045.csv           (client forest + days_to_peak)
