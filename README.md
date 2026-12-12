@@ -124,6 +124,6 @@ The intermediate report reads the Notebook 03 outputs. Verification checks execu
 ## What the files mean
 
 - `train.csv`: labelled data used to train and validate models. Its target is `repeat_purchase_90d`.
-- `test.csv`: unlabelled future data. It is used only for final predictions.
+- `test.csv`: unlabelled future data. It is used for the final predictions and, without fitting anything on it, to describe its purchases in Notebook 01 (including the leak check of Section 1.7) and in Section IV of Notebook 04.
 - `clientes.csv`: optional extra customer information; test the impact of joining it through `customer_id`.
 - `sample_submission.csv`: template for the Kaggle file, with `ID` and `repeat_purchase_90d` columns.
