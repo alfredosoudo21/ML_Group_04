@@ -1,4 +1,4 @@
-"""Build and verify Project_Group04.zip, the final course delivery, from an explicit allow-list.
+"""Build and verify Group_04_notebook.zip, the final course delivery, from an explicit allow-list.
 
 Run from the repository root after executing the four notebooks from top to bottom:
     python scripts/package_project.py
@@ -54,7 +54,7 @@ def main():
     manifest = {'purpose': 'Machine Learning project, Group 04: executed notebooks, code, data and selected submission',
                 'selected_submission': {'file': SELECTED_CSV, 'kaggle_submission': '59252452', 'public_f1': 0.81067},
                 'sha256': {name: sha256(data) for name, data in blobs.items()}}
-    target = ROOT / 'Project_Group04.zip'
+    target = ROOT / 'Group_04_notebook.zip'
     with ZipFile(target, 'w', compression=ZIP_DEFLATED, compresslevel=9) as archive:
         for name, data in blobs.items():
             archive.writestr(name, data)

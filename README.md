@@ -31,7 +31,7 @@ python -m src.final_forest
 
 The command reads the four official files, refits the model and writes `outputs/notebook04/submission_rf_clients_calendar_peak_500_t043.csv`. The submitted version contains 986 predictions in sample order, 763 of them positive. Its SHA-256 is `9fcbbf6d826ce855646c1deb060a0c424580b9b05dd81ea0f73053d5fb3377a6`. To reproduce the analysis as well, start `python -m jupyter lab` in the same environment and run the notebooks in order. In our verification runs with Python 3.14.6 on a 10-core machine, Notebooks 01 to 03 took about 14 seconds together and Notebook 04 about 10 minutes; its grid searches use every available core, so runtime depends on the machine (about 20 minutes on a 14-core Windows laptop). On another operating system or processor, even with the same package versions, some intermediate scores and a few test predictions can differ; Section 4.12 then reports that the file differs from the submission instead of stopping.
 
-To build the final delivery after running the four notebooks from top to bottom, run `python scripts/package_project.py`. It checks that every notebook was executed in order without errors and that the selected CSV matches submission `59252452`. It then writes `Project_Group04.zip` with the four notebooks, `src/`, the scripts that rebuild older submissions, the official data, `requirements-final.txt`, this README and the selected CSV. The Portuguese translations of Notebooks 01 and 02 in `study/` are for the group and are not part of the delivery.
+To build the final delivery after running the four notebooks from top to bottom, run `python scripts/package_project.py`. It checks that every notebook was executed in order without errors and that the selected CSV matches submission `59252452`. It then writes `Group_04_notebook.zip` with the four notebooks, `src/`, the scripts that rebuild older submissions, the official data, `requirements-final.txt`, this README and the selected CSV. The Portuguese translations of Notebooks 01 and 02 in `study/` are for the group and are not part of the delivery.
 
 ## Repository layout
 
@@ -52,7 +52,7 @@ src/final_forest.py           # Command-line version of the deployment in Notebo
 requirements-final.txt       # Versions used for the final notebooks and prediction command
 scripts/                     # Rebuilding older Kaggle files, delivery packaging and homework tools
 Homework_Group04.pdf          # Two-page intermediate report
-Project_Group04.zip           # Final delivery package, built locally by scripts/package_project.py (not in Git)
+Group_04_notebook.zip         # Final delivery package, built locally by scripts/package_project.py (not in Git)
 outputs/notebook03/           # Generated metrics, feature lists and submission CSV
 outputs/notebook04/           # Scored submission CSVs, including the selected one
 ```
